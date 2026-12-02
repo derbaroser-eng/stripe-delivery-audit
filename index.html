@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>stripe-delivery-audit - does your checkout deliver what it charges for?</title>
+<meta name="description" content="A free one-file audit of every active Stripe Payment Link, showing which ones take money and deliver nothing. Paid option: audit, fix and re-verify with evidence.">
+<link rel="canonical" href="https://derbaroser-eng.github.io/stripe-delivery-audit/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="stripe-delivery-audit - buyers pay, and then what?">
+<meta property="og:description" content="43 of 56 payment links on my own store delivered nothing. Stripe said every payment succeeded. Here is the tool that finds them.">
+<meta property="og:url" content="https://derbaroser-eng.github.io/stripe-delivery-audit/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#12151a;--paper:#fbfaf7;--mute:#5b6472;--line:#e2ded4;--accent:#0b6b53;--warn:#9c2b16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.62 Georgia,serif}
+main{max-width:760px;margin:0 auto;padding:56px 22px 90px}
+h1{font-size:2.05rem;line-height:1.16;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-size:1.12rem;margin:44px 0 10px;letter-spacing:.01em}
+p{margin:0 0 15px}
+.lede{font-size:1.16rem;color:#232a33}
+pre{background:#12151a;color:#e8e6df;padding:16px 18px;overflow:auto;font-size:.82rem;line-height:1.5;border-radius:4px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+p code,li code{background:#efece4;padding:1px 5px;border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:8px 0 4px}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.hit{color:var(--warn);font-weight:600}
+.ok{color:var(--accent);font-weight:600}
+.card{border:1px solid var(--line);background:#fff;padding:22px 24px;margin:26px 0;border-radius:5px}
+.card h3{margin:0 0 8px;font-size:1.05rem}
+.buy{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;
+  padding:13px 22px;border-radius:4px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+.buy:hover{background:#095540}
+.price{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;color:var(--mute);margin-left:10px}
+ul{margin:0 0 15px;padding-left:22px}
+li{margin:0 0 7px}
+.small{font-size:.9rem;color:var(--mute)}
+footer{margin-top:60px;border-top:1px solid var(--line);padding-top:18px;font-size:.88rem;color:var(--mute)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Your checkout takes money. Does it hand anything back?</h1>
+
+<p class="lede">I ran this audit on my own store on 2 December. Fifty-six active
+Stripe Payment Links. Forty-three of them took the payment and then showed the
+buyer a receipt - no file, no download, no instructions. Eleven more sent the
+buyer to a page that returned HTTP&nbsp;404. Stripe reported every one of those
+payments as successful.</p>
+
+<p>That is the whole failure mode. A Payment Link has an <code>after_completion</code>
+setting, the default delivers nothing, and nothing in the dashboard tells you
+so. You find out from a refund request, or from a bank that calls it a chargeback.</p>
+
+<h2>The free tool</h2>
+
+<p><a href="https://github.com/derbaroser-eng/stripe-delivery-audit">stripe_delivery_audit.py</a>
+is one file, standard library only, and needs no write access - a read-only
+restricted key is enough. It lists every active Payment Link and resolves where
+a buyer actually lands after paying.</p>
+
+<pre>SEVERITY LINK                 AFTER_PAYMENT      HTTP   WHY
+CRITICAL dunning              redirect           404    buyer lands on HTTP 404
+CRITICAL contract-extractor   redirect           200    HTTP 200 but the page says it does not exist
+HIGH     receipt-processor    hosted_confirmation -      buyer sees Stripe's receipt only - nothing is delivered
+OK       art50-conform        redirect           200    delivery page answers</pre>
+
+<p>It catches the case a plain uptime checker calls healthy: a page that answers
+HTTP&nbsp;200 with "Page not found" in the body. GitHub Pages does this whenever a
+file disappears, and it is how a paid link can be broken while every monitor
+stays green.</p>
+
+<pre>export STRIPE_SECRET_KEY=rk_live_...
+python stripe_delivery_audit.py --json audit.json</pre>
+
+<p>Exit codes are CI-friendly: <code>0</code> every link delivers, <code>1</code>
+something takes money and delivers nothing, <code>2</code> the audit could not
+run. MIT licensed, 19 offline tests, no telemetry.</p>
+
+<h2>If you would rather not do it yourself</h2>
+
+<div class="card">
+<h3>Delivery audit, fixed and re-verified</h3>
+<p>You send a read-only key (or a JSON export if you would rather not share one).
+I run the audit on every active link, repair each broken destination - a real
+delivery page per product, not a redirect to your homepage - and then run the
+audit again until it reads <span class="ok">0 critical, 0 high</span>.</p>
+<p>You get:</p>
+<ul>
+  <li>the before/after report: every link, the HTTP status of its destination, and what was changed;</li>
+  <li>delivery pages for the products that had none, hosted where they already live;</li>
+  <li>a re-audit you can run yourself afterwards, with the exact command;</li>
+  <li>a one-page note on the Checkout Sessions in your own code, which this tool cannot see.</li>
+</ul>
+<p><a class="buy" href="https://buy.stripe.com/5kQcN8daieMEeXfdKg4ko0X">Start the audit</a><span class="price">EUR 149, delivered within one business day</span></p>
+<p class="small">If the audit finds nothing wrong, I refund it in full and tell you
+which monitor to trust instead. That has not happened yet.</p>
+</div>
+
+<h2>What this is not</h2>
+
+<p>It is not a Stripe integration, a pentest, or a subscription. It does not
+touch your code, your customers or your payouts. It answers one question with
+evidence: for each thing you sell, does the buyer receive it after paying?</p>
+
+<h2>Questions I actually get</h2>
+
+<p><strong>Do you need write access?</strong> Not to audit. To apply fixes you can
+either give a key with Payment Links write permission for the length of the job
+and revoke it, or I hand you the exact update plan and you paste it into the
+dashboard. Both are fine.</p>
+
+<p><strong>I use Checkout Sessions in my own code, not Payment Links.</strong>
+Say so when you order. The tool cannot enumerate them, so the report covers the
+links it can see and a short checklist for the sessions it cannot.</p>
+
+<p><strong>Is a receipt really "nothing delivered"?</strong> If the customer
+already knows where the file lives, no harm. If they bought from a page that
+promised an instant download, the receipt is the last thing they see, and the
+refund is the next thing you see.</p>
+
+<footer>
+<p>Written by Daniel Baros, who sells small tools and got tired of auditing his
+own checkout by hand. Email: <a href="mailto:derbaroser@gmail.com">derbaroser@gmail.com</a>.
+Payment links are processed by Stripe; nothing on this page is a simulation.</p>
+</footer>
+</main>
+</body>
+</html>

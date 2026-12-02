@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery audit - next step</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;background:#fbfaf7;color:#12151a;font:17px/1.62 Georgia,serif}
+main{max-width:720px;margin:0 auto;padding:54px 22px 80px}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 12px}
+h2{font-size:1.05rem;margin:34px 0 8px}
+p{margin:0 0 14px}
+pre{background:#12151a;color:#e8e6df;padding:15px 17px;border-radius:4px;overflow:auto;font-size:.82rem}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+p code,li code{background:#efece4;padding:1px 5px;border-radius:3px}
+ul{padding-left:22px}li{margin-bottom:7px}
+.box{border:1px solid #e2ded4;background:#fff;padding:18px 20px;border-radius:5px;margin:20px 0}
+.muted{color:#5b6472;font-size:.9rem}
+a{color:#0b6b53}
+</style>
+</head>
+<body>
+<main>
+<h1>Payment received. Here is the next step.</h1>
+
+<p>Thank you - your receipt is in your inbox from Stripe. This page is the part
+that actually starts the work, so please read it once.</p>
+
+<h2>1. Send me one of these two things</h2>
+<div class="box">
+<p><strong>Option A, a read-only key.</strong> In the Stripe dashboard:
+Developers &rarr; API keys &rarr; Create restricted key &rarr; give it
+<em>read</em> access to <em>Payment Links</em> only, nothing else. Send it to
+<a href="mailto:derbaroser@gmail.com?subject=Delivery%20audit%20-%20read-only%20key">derbaroser@gmail.com</a>.
+It cannot move money, read customers, or change anything.</p>
+<p><strong>Option B, an export, if you would rather not share a key.</strong>
+On any machine with your key:</p>
+<pre>curl -s https://api.stripe.com/v1/payment_links?active=true&amp;limit=100 \
+  -u "$STRIPE_SECRET_KEY:" &gt; links.json</pre>
+<p>Send <code>links.json</code>. It contains link IDs and delivery
+destinations, no customer data.</p>
+</div>
+
+<h2>2. What happens next</h2>
+<ul>
+  <li>I audit every active link and record the HTTP status of each destination.</li>
+  <li>I repair each broken destination with a real delivery page for that product.</li>
+  <li>I re-run the audit and send you the before/after report, plus the exact
+      command so you can re-run it yourself later.</li>
+</ul>
+<p>Within one business day of receiving the key or the export. If the audit
+finds nothing wrong, you get a full refund and a note saying so.</p>
+
+<h2>3. Your files, right now</h2>
+<p>The tool you paid to have applied is free and already yours:
+<a href="https://github.com/derbaroser-eng/stripe-delivery-audit">stripe-delivery-audit on GitHub</a>.
+You do not have to wait for me to start - running it takes about thirty
+seconds.</p>
+
+<p class="muted">Anything unclear, reply to the Stripe receipt or write to
+<a href="mailto:derbaroser@gmail.com">derbaroser@gmail.com</a>. Daniel Baros.</p>
+</main>
+</body>
+</html>
