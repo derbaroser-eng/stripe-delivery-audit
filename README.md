@@ -12,6 +12,10 @@ email you cannot answer, or a chargeback.
 This script walks every active Payment Link on an account and resolves, for
 each one, where a buyer actually ends up after paying.
 
+If you would rather not run it yourself: I audit the account, repair every
+link, and send you the before and after evidence. €149 fixed — [have it done
+for you](https://buy.stripe.com/5kQcN8daieMEeXfdKg4ko0X).
+
 ```
 $ python stripe_delivery_audit.py
 SEVERITY LINK                 AFTER_PAYMENT      HTTP   WHY
@@ -98,3 +102,13 @@ the "expected text" check - is pinned by a failing case first.
   is the honest hook for that: assert a word that only a real delivery page has.
 
 MIT licensed. Issues and pull requests welcome.
+
+## Done for you
+
+The script is free and stays free. If you want the work done rather than the
+tool: I run the audit against your account, repair every Payment Link, re-run
+until the report reads `0 critical, 0 high`, and send you the before and after
+evidence with the redirect map. €149 fixed, no subscription.
+
+[Start the audit](https://buy.stripe.com/5kQcN8daieMEeXfdKg4ko0X) — questions
+to derbaroser@gmail.com.
